@@ -1,0 +1,26 @@
+{
+  "name": "@mcpanel/agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "serve": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "dockerode": "^4.0.4",
+    "pino": "^10.4.0",
+    "undici": "^7.2.0",
+    "ws": "^8.23.2",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/dockerode": "^3.3.34",
+    "@types/node": "^22.10.5",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+.env
+state/
+agent-state/
+data/
+dist/
+*.log

@@ -1,0 +1,47 @@
+# mcpanel deployment.
+# The panel runs anywhere; the agent must run on the Docker host.
+#
+#   export MCPANEL_TOKEN=$(openssl rand -hex 32)
+#   export MCPANEL_SESSION_SECRET=$(openssl rand -hex 32)
+#   export MCPANEL_ADMIN_PASSWORD='pick a password'
+#   docker compose up -d
+#
+# Note: the agent mounts the host Docker socket, so it is effectively
+# root-equivalent on this machine. Keep the panel on a trusted network or put
+# auth in front of it before exposing it.
+
+services:
+  panel:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "corepack enable && pnpm install --frozen-lockfile && pnpm --filter @mcpanel/panel start"
+    environment:
+      MCPANEL_AGENT_TOKEN: ${MCPANEL_TOKEN:?set MCPANEL_TOKEN}
+      MCPANEL_SESSION_SECRET: ${MCPANEL_SESSION_SECRET:?set MCPANEL_SESSION_SECRET}
+      MCPANEL_ADMIN_PASSWORD: ${MCPANEL_ADMIN_PASSWORD:?set MCPANEL_ADMIN_PASSWORD}
+      MCPANEL_STATE_DIR: /state
+      MCPANEL_HOST: 0.0.0.0
+      MCPANEL_PORT: 8080
+    volumes:
+      - ./:/app
+      - ${MCPANEL_STATE_DIR_HOST:-./state}:/state
+    ports:
+      - "8080:8080"
+
+  agent:
+    image: node:22-alpine
+    working_dir: /app
+    command: sh -c "corepack enable && pnpm install --frozen-lockfile && pnpm --filter @mcpanel/agent start"
+    volumes:
+      - ./:/app
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${MCPANEL_DATA_ROOT:-/srv/mcpanel}:/data
+      - ${MCPANEL_STATE_DIR:-./state}:/state
+    environment:
+      MCPANEL_PANEL_URL: http://panel:8080
+      MCPANEL_TOKEN: ${MCPANEL_TOKEN:?set MCPANEL_TOKEN}
+      MCPANEL_DATA_ROOT: /data
+      MCPANEL_HOST_DATA_ROOT: ${MCPANEL_DATA_ROOT:-/srv/mcpanel}
+      MCPANEL_STATE_DIR: /state
+    depends_on:
+      - panel

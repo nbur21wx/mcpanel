@@ -1,0 +1,25 @@
+/* Styling for the vendored chart components (src/components/evilcharts).
+   Only Tailwind's utilities, and only for classes used in that folder, so
+   none of it touches the rest of the panel. */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./components";
+
+/* The charts' colour names, pointed at the panel's tokens. Square corners. */
+@theme inline {
+  --color-background: var(--surface-2);
+  --color-foreground: var(--text);
+  --color-muted: var(--surface-2);
+  --color-muted-foreground: var(--text-dim);
+  --color-border: var(--line-strong);
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+}
+
+/* The area chart styles Recharts through these two names directly. */
+:root {
+  --background: var(--bg);
+}
